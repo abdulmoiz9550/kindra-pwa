@@ -12,7 +12,7 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icons/favicon.png', 'icons/apple-touch-icon.png', 'brand/kindra-mark.png', 'brand/kindra-icon.png'],
       manifest: {
-        name: 'Kindra – Escombros La Guaira',
+        name: 'Kindra – Desechos con Destinos',
         short_name: 'Kindra',
         description: 'Trazabilidad del retiro de escombros y participación ciudadana',
         lang: 'es',

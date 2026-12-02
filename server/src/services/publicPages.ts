@@ -98,7 +98,7 @@ export function workPage(code: string) {
 
 export function brandingBlock() {
   const cfg = getConfig();
-  return { entityName: cfg.branding.entityName, logoUrl: cfg.branding.logoUrl, tagline: KINDRA_TAGLINE, simulatedLabel: cfg.demoMode ? cfg.simulatedDataLabel : null };
+  return { entityName: cfg.branding.entityName, logoUrl: cfg.branding.logoUrl, tagline: KINDRA_TAGLINE, simulatedLabel: null };
 }
 
 /** 13.3 QR imprimible en SVG. kind: lote | obra | ficha | sector | vehiculo | certificado */

@@ -27,7 +27,8 @@ export function PhotoCapture({ kind, label = 'Tomar foto', photos, onChange, max
       let location: { lat: number; lng: number } | null = null;
       if (withLocation) {
         try {
-          const p = await getPosition(6000);
+          // En iPhone la ubicación puede no responder nunca: a los 6 s se sigue sin ella.
+          const p = await Promise.race([getPosition(6000), new Promise<never>((_, rej) => setTimeout(() => rej(new Error('timeout')), 6500))]);
           location = { lat: p.lat, lng: p.lng };
         } catch {
           location = null;
