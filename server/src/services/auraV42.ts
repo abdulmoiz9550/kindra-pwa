@@ -603,7 +603,8 @@ export async function auraTurn(input: AuraInput, actor: Actor, channel: Channel)
       // Sugerencia de lección: como mucho una cada tres conversaciones y nunca si la persona está angustiada.
       const conv = profile?.conversations ?? 1;
       if (!distressed && (!profile?.lastTipAt || conv - profile.lastTipAt >= 3)) {
-        say(T('v42_learn_tip', { enlace: `${env.publicBaseUrl}/aprende` }), '/aprende');
+        // Sin la dirección en el texto: la PWA muestra «Abrir enlace» y WhatsApp añade la dirección al final.
+        say(T('v42_learn_tip', { enlace: '' }).replace(/[\s:]+$/, ''), '/aprende');
         if (profile) store.update('auraProfiles', profile.id, { lastTipAt: conv });
       }
       session!.contextCode = res.origin.code;
