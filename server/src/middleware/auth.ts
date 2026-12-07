@@ -1,3 +1,4 @@
+import { recordError } from '../services/errorLog';
 import { getConfig } from '../services/config';
 import { mfaRequiredForRole } from '../services/twoFactor';
 import type { Request, Response, NextFunction, RequestHandler } from 'express';
@@ -114,6 +115,6 @@ export function errorHandler(err: unknown, req: Request, res: Response, _next: N
     res.status(400).json({ error: 'Datos inválidos.', code: 'validation', details: anyErr.issues });
     return;
   }
-  console.error('[error]', err);
+  recordError('server', (err as Error)?.message ?? String(err), req.originalUrl.split('?')[0], (err as Error)?.stack ?? null);
   res.status(500).json({ error: 'Ocurrió un error inesperado en el servidor.', code: 'internal' });
 }

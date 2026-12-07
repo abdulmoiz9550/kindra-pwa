@@ -10,47 +10,52 @@ Avisar de un escombro no exige crear una cuenta. La cuenta es opcional y sirve p
 
 Kindra no es un servicio de emergencias. Si hay peligro para las personas, aléjate del lugar y comunícate con los servicios de emergencia.`;
 
-const privacy = `Este aviso explica qué datos usa Kindra, para qué los usa y qué puedes pedir. Versión del 26 de noviembre de 2026.
+const privacy = `Kindra es la plataforma de **Desechos con Destinos**. Buscamos que cada desecho, sólido o líquido, tenga un recorrido que puedas conocer y comprobar. Hoy acompañamos el retiro de escombros en La Guaira. Aquí te contamos qué datos usamos, para qué y qué puedes hacer con ellos.
 
-1. Qué datos usamos
-• Reportes: ubicación, dirección o referencia, fotos, notas de voz si las usas, fecha y lo que escribas. El dictado por voz lo procesa tu navegador. Puedes reportar sin cuenta.
-• Cuenta: alias, contraseña cifrada y, si los das, nombre, teléfono, correo, sector y dirección.
-• Cuentas de trabajo: entidad, rol, centro, vehículo y, cuando se exige verificar la identidad, una selfie.
-• Viajes: placa, ruta y posición del vehículo mientras el rastreo del viaje está activo, y fotos de la carga.
-• Seguridad: fecha, dirección IP y resultado de los inicios de sesión.
-• Teléfono: guardamos en tu navegador tus códigos de reporte, tus preferencias y lo que envías sin conexión hasta que vuelva la señal.
+Reportar
+Para avisarnos de un desecho basta una foto, el sector y una referencia del lugar. Si quieres, agrega tu ubicación o una nota de voz. Puedes hacerlo sin cuenta, aunque esos reportes, no suman *Raíces*.
 
-2. Para qué los usamos
-Para retirar los escombros, dar seguimiento a cada reporte y carga, avisarte de los cambios, evitar registros falsos o repetidos, proteger las cuentas y elaborar cifras del proyecto. No vendemos tus datos ni los usamos para publicidad.
+Tu cuenta
+Con una cuenta sigues tus reportes y acumulas *Raíces*. Te pedimos un alias, tu nombre y tu teléfono, que confirmamos con un código. Tu nombre solo lo vemos nosotros. Hacia afuera apareces con tu alias, y solo si tú quieres.
 
-3. Qué es público
-En las páginas públicas se ven el sector, el estado de los reportes, los lotes y las obras, y las fotos que pasaron por moderación. De las personas se muestran el alias y el nivel. Si alguien escanea tu tarjeta Kindra, ve además tu rol, tu entidad, si tu identidad está verificada y desde cuándo participas. La dirección exacta, el nombre, el teléfono y el correo no son públicos.
+Verificar que eres tú
+Antes de canjear premios, o si trabajas con nosotros, verificamos tu identidad con una foto de tu documento y una selfie. Así nadie puede hacerse pasar por ti ni crear cuentas falsas. Al confirmarla borramos ambas fotos y solo guardamos que estás verificado.
 
-4. Quién puede ver tus datos
-Solo las personas autorizadas, según su rol y su entidad, y solo lo que necesitan para su trabajo. Las descargas de datos y los accesos quedan registrados.
+Si trabajas con nosotros
+Registramos tu rol y tu entidad. En cada traslado guardamos la placa, la salida, la llegada y fotos de la carga, para que quede claro quién hizo cada paso.
 
-5. Inteligencia artificial
-Kindra usa Google Gemini, un servicio externo, en dos casos:
-• AURA: si no entiende tu mensaje con sus propias reglas, envía ese texto a Gemini para saber qué necesitas. No escribas datos personales ni contraseñas en el chat.
-• Fotos de carga: el personal de un centro puede enviar a Gemini la foto de una carga para recibir una sugerencia de clasificación. Siempre decide una persona.
-Con esos envíos no mandamos tu nombre, tu teléfono ni tu correo. Google los trata según sus propias condiciones.
+Raíces y premios
+Cuando alguien confirma tu aporte, ganas *Raíces*. Se acumulan en tu perfil y te acompañan en todo lo que haga Kindra, hoy con escombros y mañana con otros desechos. No son dinero, pero con ellas podrás optar por premios, descuentos y beneficios de nuestros aliados, que iremos ampliando con el tiempo.
 
-6. Otros servicios
-La aplicación se aloja en Render, los datos y las fotos se guardan en Supabase y los mapas vienen de OpenStreetMap. Estos servicios pueden procesar datos fuera de Venezuela.
+Qué se publica
+Lo que pasa en cada sector, nunca quién lo reportó. Antes de mostrar una foto difuminamos caras y placas, y no publicamos sectores con tan pocos reportes que permitan saber quién fue.
 
-7. Cómo los protegemos
-Usamos conexión cifrada, contraseñas cifradas, permisos por rol, bloqueo tras intentos fallidos, verificación en dos pasos para la administración principal y enlaces de fotos que vencen. Ningún sistema es totalmente seguro. Si ocurre un incidente, se registra y se atiende.
+Quién ve tus datos
+Solo quien los necesita para su trabajo, y solo esa parte. Por ejemplo, quien retira el escombro sabe dónde está, no cómo te llamas. Cada consulta queda registrada.
 
-8. Cuánto tiempo los guardamos
-Los plazos de conservación están pendientes de aprobación. El historial de trazabilidad no se borra, porque sirve para comprobar qué pasó con cada carga.
+Inteligencia artificial
+AURA a veces se apoya en inteligencia artificial para entender un mensaje, y el personal de los centros puede usarla para clasificar una carga. Nunca le enviamos tus datos personales ni las fotos de tus reportes, y la última palabra siempre la tiene una persona.
 
-9. Qué puedes pedir
-Puedes pedir ver tus datos, corregirlos, cerrar tu cuenta o preguntar cómo se usan, desde «Solicitar información». Te damos un código para seguir la respuesta. Si algún dato debe conservarse en el historial, te explicaremos el motivo. En «Perfil» puedes cambiar tus datos y elegir qué avisos recibes.
+Dónde se guardan
+En servicios de tecnología que contratamos para alojar la plataforma, guardar la información y mostrar los mapas. Ellos solo usan los datos para prestarnos ese servicio.
 
-10. Menores de edad
-Las personas menores de edad deben usar Kindra con el permiso y la compañía de su madre, su padre o su representante.
+Cómo los cuidamos y por cuánto tiempo
+Tus datos viajan cifrados, cada persona entra con su propia cuenta y hacemos copias de seguridad. Guardamos tus datos personales solo mientras los necesitamos y después los borramos o los dejamos anónimos. El recorrido de cada desecho sí se conserva, sin datos tuyos, porque es la prueba de lo que pasó con él. Si ocurre un incidente que te afecte, te avisamos.
 
-11. Cambios
-Si este aviso cambia, publicaremos aquí la nueva versión con su fecha.`;
+Lo que puedes pedir
+Ver, corregir o borrar tus datos, cerrar tu cuenta o preguntar cómo los usamos. Hazlo desde «Solicitar información» o escribiendo a contacto@kindra.green, y te daremos un código para seguir tu caso.
+
+Menores de edad
+Pueden usar Kindra con el permiso y la compañía de su mamá, su papá o su representante. A ellos no les pedimos verificación de identidad.
+
+Responsable
+Equipo Kindra · Mindful Synergy Tech AV, C.A.
+Escríbenos a contacto@kindra.green o búscanos en Instagram como @Kindra.Verde.
+
+Si cambiamos este aviso, lo publicaremos aquí y te avisaremos cuando el cambio sea importante.`;
 
 export const DEFAULT_HELP = { about, privacy, contact: '', updatedAt: '2026-11-26T12:00:00.000Z' };
+
+/** Lanzamiento: aviso «Tu privacidad en Kindra». Las versiones anteriores se guardan solo internamente. */
+export const PRIVACY_VERSION = 'lanzamiento-2026-12';
+export const PRIVACY_TEXT = privacy;

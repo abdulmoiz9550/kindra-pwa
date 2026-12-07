@@ -1,14 +1,14 @@
 import { getToken } from '../../lib/auth';
 import { useState } from 'react';
 import { INFO_CLASSIFICATION_HELP, INFO_CLASSIFICATION_LABELS, INFO_REQUEST_STATUS_LABELS, ROLE_LABELS } from '@kindra/shared';
-import type { InfoClassification, InfoRequest, PublicUser, RiskEntry, Role, SecurityIncident } from '@kindra/shared';
+import type { ErrorLog, InfoClassification, InfoRequest, PublicUser, RiskEntry, Role, SecurityIncident } from '@kindra/shared';
 import { fmtDate, fmtDateTime } from '../../lib/format';
 import { Alert, Badge, Button, Card, EmptyState, Field, Input, Modal, Select, Spinner, Tabs, Textarea } from '../../components/ui';
 import { useTab } from '../../lib/useTab';
 import { DataQuality, Retention, Reviews } from './Operations';
 import { Section, useAdminAction, useAdminGet, useAdminList } from './shared';
 
-type Tab = 'quality' | 'reviews' | 'requests' | 'security' | 'recovery' | 'risks' | 'incidents' | 'backups' | 'classification';
+type Tab = 'quality' | 'reviews' | 'requests' | 'security' | 'recovery' | 'risks' | 'incidents' | 'backups' | 'classification' | 'errors';
 
 /** v4.0, secciones 9 a 11: gobierno de datos y seguridad. */
 export default function Governance() {
@@ -28,6 +28,7 @@ export default function Governance() {
           { value: 'quality', label: 'Calidad de datos' },
           { value: 'reviews', label: 'Revisiones' },
           { value: 'classification', label: 'Clasificación y conservación' },
+          { value: 'errors', label: 'Errores' },
         ]}
       />
       <div className="mt-3">
@@ -40,8 +41,29 @@ export default function Governance() {
         {tab === 'quality' && <DataQuality />}
         {tab === 'reviews' && <Reviews />}
         {tab === 'classification' && <><Classification /><Retention /></>}
+        {tab === 'errors' && <Errors />}
       </div>
     </Section>
+  );
+}
+
+/** Lanzamiento: monitoreo de errores del servidor y de la PWA. */
+function Errors() {
+  const q = useAdminList<ErrorLog>('errors');
+  if (q.isLoading) return <Spinner />;
+  if (!q.data?.length) return <EmptyState title="Sin errores registrados" />;
+  return (
+    <Card title="Errores recientes" subtitle="Los últimos 200, del servidor y de la PWA. Sin datos personales.">
+      <ul className="divide-y divide-line text-sm">
+        {q.data.map((e) => (
+          <li key={e.id} className="py-2">
+            <Badge tone={e.source === 'server' ? 'bad' : 'warn'}>{e.source === 'server' ? 'Servidor' : 'PWA'}</Badge> <span className="text-xs text-muted">{fmtDateTime(e.at)}{e.path ? ` · ${e.path}` : ''}</span>
+            <p className="mt-1 break-words">{e.message}</p>
+            {e.stack && <details className="text-xs"><summary className="cursor-pointer">Detalle</summary><pre className="whitespace-pre-wrap">{e.stack}</pre></details>}
+          </li>
+        ))}
+      </ul>
+    </Card>
   );
 }
 

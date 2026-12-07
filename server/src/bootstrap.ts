@@ -9,6 +9,7 @@ import { photoStoreName } from './services/photoStore';
 import { replayAll } from './core/events';
 import { seedDemo } from './seed/demo';
 import { startClean } from './seed/clean';
+import { createBackup } from './services/backup';
 import { ensureReportSnapshots } from './services/reportSnapshots';
 import path from 'node:path';
 
@@ -36,14 +37,27 @@ export async function initPlatform(opts: BootOptions = {}): Promise<Db> {
   log(`[kindra] persistencia: ${persistence.name}${persistence.name === 'memory' && env.persistFile ? ' (archivo data/db.json)' : ''}`);
   log(`[kindra] fotos: ${photoStoreName()}`);
   ensureDefaults();
+  // Lanzamiento: sin modo demostración no queda ningún dato de muestra ni cuenta de prueba. La primera vez se hace una
+  // copia cifrada y se borra todo; solo se conservan la aprobación de cifras oficiales y las funciones encendidas.
+  if (!env.demoMode && !opts.persistence && db.list('users').some((u) => u.isDemo) && process.env.ADMIN_ALIAS && (process.env.ADMIN_PASSWORD || '').length >= 12) {
+    const keep = { publicReport: getConfig().publicReport, features: getConfig().features };
+    const backup = await createBackup().catch((err) => {
+      throw new Error(`no se pudo hacer la copia antes de borrar los datos de muestra: ${(err as Error).message}`);
+    });
+    await db.resetAll();
+    ensureDefaults();
+    updateConfig({ ...keep, demoMode: false } as never);
+    log(`[kindra] lanzamiento: datos de muestra y cuentas de prueba borrados (copia previa ${backup.file})`);
+  }
+  if (!env.demoMode && getConfig().demoMode) updateConfig({ demoMode: false });
   const replayed = replayAll();
   log(`[kindra] proyecciones reconstruidas desde ${replayed} eventos`);
-  const shouldSeed = opts.seed ?? (env.seedOnEmpty && db.count('origins') === 0 && db.allEvents().length === 0);
+  const shouldSeed = opts.seed ?? (env.demoMode && env.seedOnEmpty && db.count('origins') === 0 && db.allEvents().length === 0);
   if (shouldSeed) {
     const summary = await seedDemo();
     log(`[kindra] datos simulados cargados: ${summary.origins} orígenes, ${summary.trips} viajes, ${summary.batches} lotes, ${summary.events} eventos`);
   }
-  else if (!env.demoMode && process.env.ADMIN_ALIAS && process.env.ADMIN_PASSWORD && startClean(process.env.ADMIN_ALIAS, process.env.ADMIN_PASSWORD)) log('[kindra] arranque real: base vacía preparada sin datos simulados');
+  else if (!env.demoMode && process.env.ADMIN_ALIAS && process.env.ADMIN_PASSWORD && startClean(process.env.ADMIN_ALIAS, process.env.ADMIN_PASSWORD, process.env.ADMIN_EMAIL)) log('[kindra] arranque real: base vacía preparada sin datos simulados');
   ensureReportSnapshots();
   ensureDefaults();
   // Sugerencias de IA sobre fotos: encendidas una sola vez al autorizarse Gemini; después manda Administración → Funciones.

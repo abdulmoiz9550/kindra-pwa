@@ -74,6 +74,7 @@ export const DEFAULT_CONFIG: AppConfig = {
   vehicleLocationRetentionDays: 90,
   personalDataRetentionMonths: 12,
   complaintChannelUrl: '',
+  wellbeingContacts: '',
   help: DEFAULT_HELP,
   hazardChecklist: [
     { key: 'fiber_cement', label: 'Aspecto de fibrocemento o lámina corrugada', provisional: true },

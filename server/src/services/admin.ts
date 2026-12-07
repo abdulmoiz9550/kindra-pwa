@@ -13,6 +13,7 @@ import { withFixedGates } from '../core/transitions';
 import { DEFAULT_TRANSITIONS } from '../config/transitions';
 import { assertSpace } from './spaces';
 import { newCardCode, newReferralCode } from './referrals';
+import { deleteUpload } from './photoStore';
 
 const DEFAULT_POLICY = { officialFigures: { mode: 'public' }, discrepancies: { mode: 'public' }, photos: { mode: 'public' }, observations: { mode: 'public' } } as Entity['publicationPolicy'];
 
@@ -132,7 +133,15 @@ export function upsertUser(input: UserInput, editor?: UserEditor): User {
       : input.roles.includes('entity_admin')
         ? existing?.appointment ?? null
         : null,
+    idPhotoId: existing?.idPhotoId ?? null,
+    livenessChallenge: existing?.livenessChallenge ?? null,
+    phoneVerified: existing?.phoneVerified,
+    minor: existing?.minor,
+    guardian: existing?.guardian ?? null,
+    publicProfile: existing?.publicProfile,
   };
+  // Lanzamiento: las personas menores de edad no tienen roles operativos ni institucionales.
+  if (user.minor && user.roles.some((r) => r !== 'citizen')) throw badRequest('Una persona menor de edad no puede tener roles operativos ni institucionales.');
   // v4.0, sección 10: los cambios de rol y las suspensiones quedan con el valor anterior y el nuevo.
   const before = existing ? [...existing.roles].sort().join(',') : '';
   const after = [...user.roles].sort().join(',');
@@ -159,6 +168,7 @@ export function activateProposedRole(userId: string, role: Role): User {
   if (!u) throw notFound('El usuario no existe.');
   const proposal = (u.proposedRoles || []).find((p) => p.role === role);
   if (!proposal) throw notFound('No hay una propuesta pendiente de ese rol para este usuario.');
+  if (u.minor) throw badRequest('Una persona menor de edad no puede tener roles operativos ni institucionales.');
   return store.update('users', userId, {
     roles: [...new Set([...u.roles, role])],
     proposedRoles: (u.proposedRoles || []).filter((p) => p.role !== role),
@@ -177,6 +187,17 @@ export function rejectProposedRole(userId: string, role: Role): User {
 export function setVerification(userId: string, status: User['verificationStatus']): User {
   const u = db().get('users', userId);
   if (!u) throw notFound('El usuario no existe.');
+  if (status === 'verified' && u.minor) throw badRequest('Las personas menores de edad no pasan por verificación de identidad.');
+  // Lanzamiento: al decidir se borran la foto del documento y la selfie; solo queda el resultado.
+  if (status === 'verified' || status === 'rejected') {
+    for (const id of [u.idPhotoId, u.selfiePhotoId]) {
+      const ph = id ? db().get('photos', id) : undefined;
+      if (!ph) continue;
+      void deleteUpload(ph.url);
+      db().remove('photos', ph.id);
+    }
+    return db().update('users', userId, { verificationStatus: status, idPhotoId: null, selfiePhotoId: null, livenessChallenge: null });
+  }
   return db().update('users', userId, { verificationStatus: status });
 }
 

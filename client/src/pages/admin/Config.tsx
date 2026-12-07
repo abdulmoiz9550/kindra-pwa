@@ -77,12 +77,19 @@ export default function Config() {
           </label>
         </Card>
 
-        <Card title="Modo demostración">
-          <label className="flex items-center gap-2 text-sm mb-3">
-            <input type="checkbox" checked={d.demoMode} onChange={(e) => setD({ ...d, demoMode: e.target.checked })} /> Activar modo demostración (etiqueta permanente y cambio rápido de rol)
-          </label>
-          <Field label="Etiqueta permanente de datos simulados (19.4)">
-            <Input value={d.simulatedDataLabel} onChange={(e) => setD({ ...d, simulatedDataLabel: e.target.value })} />
+        <Card title={d.demoMode ? 'Modo demostración' : 'Enlaces y Bienestar'}>
+          {d.demoMode && (
+            <>
+              <label className="flex items-center gap-2 text-sm mb-3">
+                <input type="checkbox" checked={d.demoMode} onChange={(e) => setD({ ...d, demoMode: e.target.checked })} /> Activar modo demostración (etiqueta permanente y cambio rápido de rol)
+              </label>
+              <Field label="Etiqueta permanente de datos simulados (19.4)">
+                <Input value={d.simulatedDataLabel} onChange={(e) => setD({ ...d, simulatedDataLabel: e.target.value })} />
+              </Field>
+            </>
+          )}
+          <Field label="Contactos de apoyo de Bienestar" hint="Uno por línea. Se muestran gratis en Training → Bienestar y AURA los ofrece cuando alguien se nota angustiado.">
+            <Textarea value={d.wellbeingContacts ?? ''} onChange={(e) => setD({ ...d, wellbeingContacts: e.target.value })} rows={4} />
           </Field>
           <Field label="Enlace al canal oficial de denuncias ambientales" hint="Vacío hasta recibirlo; AURA lo usa en el mensaje de fuera de alcance.">
             <Input value={d.complaintChannelUrl} onChange={(e) => setD({ ...d, complaintChannelUrl: e.target.value })} placeholder="https://…" />

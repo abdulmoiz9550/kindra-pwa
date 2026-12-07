@@ -315,6 +315,8 @@ export async function auraTurn(input: AuraInput, actor: Actor, channel: Channel)
   const distressed = EMOTION_RE.test(text);
   if (distressed) {
     say(T('v42_emotion', { nombre: nm() }));
+    // Lanzamiento: contactos de apoyo de Bienestar, cuando Kindra los publique.
+    if (cfg.wellbeingContacts?.trim()) say(T('v42_wellbeing', { contactos: cfg.wellbeingContacts.trim() }), '/aprende#bienestar');
     session.draft = { ...session.draft, upset: Number(session.draft.upset || 0) + 1 };
   }
   const nums = { life: cfg.emergencyNumbers?.life?.trim() || '911', civil: cfg.emergencyNumbers?.civil?.trim() || '166' };

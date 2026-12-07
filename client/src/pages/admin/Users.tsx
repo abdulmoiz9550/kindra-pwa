@@ -136,8 +136,10 @@ export default function Users() {
                   {u.centerId ? ` · Centro: ${centers.data?.find((c) => c.id === u.centerId)?.name || u.centerId}` : ''}
                 </p>
                 {u.verificationStatus === 'pending' && (
-                  <div className="mt-2 flex items-center gap-2">
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    {u.idPhotoId && photos.data?.find((p) => p.id === u.idPhotoId) && <img src={photos.data.find((p) => p.id === u.idPhotoId)!.url} alt={`Documento de ${u.alias}`} className="h-16 w-24 rounded-lg object-cover border border-line" />}
                     {selfie ? <img src={selfie.url} alt={`Selfie de ${u.alias}`} className="h-16 w-16 rounded-lg object-cover border border-line" /> : <span className="text-xs text-muted">Sin selfie adjunta</span>}
+                    {u.livenessChallenge && <span className="text-xs">Gesto pedido: {u.livenessChallenge}</span>}
                     <Button size="sm" disabled={busy} onClick={() => post(`users/${u.id}/verification`, { status: 'verified' }, 'Usuario verificado.')}>
                       Verificar
                     </Button>

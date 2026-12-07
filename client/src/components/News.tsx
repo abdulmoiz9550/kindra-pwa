@@ -43,11 +43,31 @@ export function HelpPage() {
   const block = (title: string, text: string) => <Card title={title}>{text ? <p className="text-sm whitespace-pre-line">{text}</p> : <p className="text-sm text-muted">Pendiente de publicación.</p>}</Card>;
   return (
     <div className="space-y-4">
-      <PageTitle title="Ayuda" subtitle={q.data.updatedAt ? `Actualizado el ${fmtDate(q.data.updatedAt)}` : undefined} />
+      <PageTitle title="Ayuda" />
       {block('Acerca de Kindra', q.data.about)}
-      {block('Aviso de privacidad', q.data.privacy)}
+      <Card title="Tu privacidad en Kindra">{q.data.privacy ? <Notice text={q.data.privacy} /> : <p className="text-sm text-muted">Pendiente de publicación.</p>}</Card>
       {block('Contacto y soporte', q.data.contact)}
       <p className="text-sm"><Link className="underline text-primary" to="/solicitar-informacion">Solicitar información</Link>{' · '}<Link className="underline text-primary" to="/solicitar-informacion?asunto=Queja%20o%20sugerencia">Enviar una queja o sugerencia</Link>{q.data.complaintChannelUrl && <> · <a className="underline text-primary" href={q.data.complaintChannelUrl} target="_blank" rel="noreferrer">Canal de denuncias</a></>}</p>
+    </div>
+  );
+}
+
+/** Aviso de privacidad: cada bloque empieza con su título; **negrita** y *cursiva* como en el texto aprobado. */
+function Notice({ text }: { text: string }) {
+  const inline = (t: string) => t.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/).map((part, i) => (part.startsWith('**') ? <strong key={i}>{part.slice(2, -2)}</strong> : part.startsWith('*') && part.length > 2 ? <em key={i}>{part.slice(1, -1)}</em> : part));
+  return (
+    <div className="text-sm space-y-3">
+      {text.split(/\n\s*\n/).map((block, i) => {
+        const [first, ...rest] = block.split('\n');
+        return rest.length ? (
+          <div key={i}>
+            <p className="font-semibold">{inline(first)}</p>
+            {rest.map((l, j) => <p key={j}>{inline(l)}</p>)}
+          </div>
+        ) : (
+          <p key={i}>{inline(first)}</p>
+        );
+      })}
     </div>
   );
 }

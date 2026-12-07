@@ -43,7 +43,8 @@ export function regenerateCard(user: User): User {
 /** Lo que muestra el QR al escanearlo: sin teléfono, nombre real ni foto. */
 export function publicCard(code: string) {
   const u = db().find('users', (x) => x.cardCode === code.trim().toUpperCase());
-  if (!u) throw notFound('Esta tarjeta no existe o fue reemplazada por una nueva.');
+  // Lanzamiento: el perfil público está apagado salvo que la persona lo encienda.
+  if (!u || !u.publicProfile) throw notFound('Esta tarjeta no existe o fue reemplazada por una nueva.');
   const pts = computePoints(u.id);
   const entity = u.entityId ? db().get('entities', u.entityId) : undefined;
   return {

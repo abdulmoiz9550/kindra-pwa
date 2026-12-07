@@ -87,7 +87,7 @@ test('24: el selector de rol nunca concede un rol que la cuenta no tiene', async
   // Un token con un rol ajeno cae al rol real de la cuenta
   assert.equal((await get('/admin/overview', issueToken(user('ciudadano').id, 'admin', true))).status, 403);
   // Registro público: siempre ciudadano, aunque pida otro rol
-  const r = await post('/auth/register', null, { alias: 'intruso-v4', password: 'secreto1', roles: ['admin'], entityId: 'en_coord' });
+  const r = await post('/auth/register', null, { alias: 'intruso-v4', password: 'secreto1', name: 'Intruso', phone: '04140009001', roles: ['admin'], entityId: 'en_coord' });
   assert.equal(r.status, 200);
   assert.deepEqual(r.json.user.roles, ['citizen']);
 });

@@ -6,7 +6,7 @@ import type {
   Movement, DeclaredStop, TrackPoint, TripRoute, ReportSnapshot, InfoRequest,
   PickupRequest, RiskEntry, SecurityIncident, RecoveryRequest,
   Group, Membership, GroupActivity, WasteReport, Business, ModuleDefinition, AiSuggestion,
-  CorrectionRequest, NewsItem, ReportAssignment, ReviewLog, EcoChallenge, Course } from '@kindra/shared';
+  CorrectionRequest, NewsItem, ReportAssignment, ReviewLog, EcoChallenge, Course, RewardItem, ErrorLog } from '@kindra/shared';
 import type { Persistence } from '../persistence/types';
 
 export interface AuraSession {
@@ -115,6 +115,8 @@ export interface Collections {
   groupActivities: GroupActivity;
   wasteReports: WasteReport;
   businesses: Business;
+  rewards: RewardItem;
+  errorLogs: ErrorLog;
   moduleDefinitions: ModuleDefinition;
   aiSuggestions: AiSuggestion;
   correctionRequests: CorrectionRequest;
@@ -154,7 +156,7 @@ export const PROJECTION_COLLECTIONS: CollectionName[] = [
 
 export const ALL_COLLECTIONS: CollectionName[] = [
   'entities', 'users', 'sectors', 'centers', 'vehicleTypes', 'vehicles', 'lessons', 'auraTexts', 'config', 'photos',
-  'preregistrationCodes', 'notifications', 'auraSessions', 'certificates', 'spaces', 'twoFactorSecrets', 'trackPoints', 'tripRoutes', 'reportSnapshots', 'infoRequests', 'pickupRequests', 'risks', 'incidents', 'recoveryRequests', 'groups', 'memberships', 'groupActivities', 'wasteReports', 'businesses', 'moduleDefinitions', 'aiSuggestions', 'correctionRequests', 'news', 'reportAssignments', 'reviewLogs', 'ecoChallenges', 'courses', 'auraProfiles', 'supportTickets', 'reconDiscrepancies', ...PROJECTION_COLLECTIONS,
+  'preregistrationCodes', 'notifications', 'auraSessions', 'certificates', 'spaces', 'twoFactorSecrets', 'trackPoints', 'tripRoutes', 'reportSnapshots', 'infoRequests', 'pickupRequests', 'risks', 'incidents', 'recoveryRequests', 'groups', 'memberships', 'groupActivities', 'wasteReports', 'businesses', 'moduleDefinitions', 'aiSuggestions', 'correctionRequests', 'news', 'reportAssignments', 'reviewLogs', 'ecoChallenges', 'courses', 'auraProfiles', 'supportTickets', 'reconDiscrepancies', 'rewards', 'errorLogs', ...PROJECTION_COLLECTIONS,
 ];
 
 /**

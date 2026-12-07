@@ -92,7 +92,7 @@ export function QrScanner({ onResult, label = 'Escanear QR', hint }: { onResult:
           }}
         >
           <div className="flex-1">
-            <Field label="Texto del QR (ej. KV-DEMO01)">
+            <Field label="Texto del QR (ej. KV-0001)">
               <Input value={text} onChange={(e) => setText(e.target.value.toUpperCase())} placeholder="KV-…" />
             </Field>
           </div>

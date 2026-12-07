@@ -20,6 +20,7 @@ import { verifyChain, verifyChains } from '../core/events';
 import { listLessons, lessonAsText } from '../services/lessons';
 import { listNotifications } from '../services/notifications';
 import { notFound } from '../core/errors';
+import { recordError } from '../services/errorLog';
 import { env } from '../config/env';
 
 import { FEATURES, featureOn } from '@kindra/shared';
@@ -34,12 +35,14 @@ publicRouter.get('/config', (_req, res) => {
   res.json({
     branding: { ...cfg.branding, tagline: cfg.branding.tagline, kindraLine: KINDRA_TAGLINE },
     demoMode: cfg.demoMode,
+    turnstileSiteKey: process.env.TURNSTILE_SITE_KEY || null,
     simulatedLabel: null,
     sectors: store.list('sectors').map((s) => ({ id: s.id, name: s.name, parish: s.parish, polygon: s.polygon, authorized: s.authorized, provisional: !!s.provisional })),
     centers: store.list('centers').map((c) => ({ id: c.id, name: c.name, type: c.type, sectorId: c.sectorId, location: c.location ?? null, unloadingPoint: c.unloadingPoint ?? null })),
     demoRoles: listDemoRoles(),
     publicBaseUrl: env.publicBaseUrl,
     complaintChannelUrl: cfg.complaintChannelUrl,
+    wellbeingContacts: cfg.wellbeingContacts || '',
     levels: cfg.raices.levels,
     sessionIdleMinutes: cfg.sessionIdleMinutes ?? 30,
     whatsapp: whatsappStatus(),
@@ -189,7 +192,9 @@ publicRouter.get(
 publicRouter.get('/noticias', (req, res) => res.json(listNews(req.auth?.role ?? null)));
 publicRouter.get('/ayuda', (_req, res) => {
   const cfg = getConfig();
-  res.json({ ...(cfg.help || { about: '', privacy: '', contact: '', updatedAt: null }), complaintChannelUrl: cfg.complaintChannelUrl });
+  // Lanzamiento: sin fecha de versión pública; el historial del aviso es interno.
+  const { about = '', privacy = '', contact = '' } = cfg.help || {};
+  res.json({ about, privacy, contact, updatedAt: null, complaintChannelUrl: cfg.complaintChannelUrl });
 });
 
 /** Cifras del reporte oficial con aprobación para ser públicas. Ninguna por defecto. */
@@ -198,4 +203,17 @@ publicRouter.get('/reporte-oficial', (_req, res) => {
   const snap = listSnapshots()[0];
   if (!p?.keys.length || !p.approvalReference || !snap) return res.json(null);
   res.json({ title: snap.title, reportedAt: snap.reportedAt, source: snap.source, indicators: snap.indicators.filter((i) => p.keys.includes(i.key)) });
+});
+
+/** Lanzamiento: catálogo de premios (estructura). Se muestra como «Próximamente»; las Raíces no tienen valor en dinero. */
+publicRouter.get('/premios', (_req, res) => {
+  const store = db();
+  res.json(store.filter('rewards', (r) => r.active).map((r) => ({ id: r.id, title: r.title, category: r.category, ally: r.businessId ? store.get('businesses', r.businessId)?.name ?? null : null, costRaices: r.costRaices, availability: r.availability, terms: r.terms })));
+});
+
+/** Lanzamiento: errores de la PWA para el monitoreo (solo mensaje y ruta, sin datos personales). */
+publicRouter.post('/client-error', (req, res) => {
+  const b = (req.body || {}) as { message?: unknown; path?: unknown; stack?: unknown };
+  recordError('client', String(b.message ?? '').slice(0, 300), typeof b.path === 'string' ? b.path.slice(0, 200) : null, typeof b.stack === 'string' ? b.stack.slice(0, 2000) : null);
+  res.status(204).end();
 });

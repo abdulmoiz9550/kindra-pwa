@@ -23,6 +23,11 @@ export const AURA_TEXTS_V42: AuraTextEntry[] = [
     'Una cosa antes de seguir: para atenderte uso el nombre de tu cuenta, la foto y el sector. Tu nombre no se publica nunca y puedes pedirme que borre tus datos. ¿Estás de acuerdo?',
     'Antes de arrancar: necesito el nombre de tu cuenta, la foto y el sector para atenderte. Tu nombre nunca sale publicado, y borro tus datos cuando me lo pidas. ¿Te parece bien?',
   ]),
+  t('v42_wellbeing', 'Lanzamiento · Contactos de Bienestar', [
+    'Si te hace bien hablar con alguien, aquí tienes contactos de apoyo, gratis: [contactos]',
+    'No tienes que pasar por esto solo. Estos contactos de apoyo te pueden acompañar: [contactos]',
+    'Si lo necesitas, puedes hablar con alguien de apoyo. Son gratis: [contactos]',
+  ]),
   t('v42_consent_nudge', 'v4.2 · Recordatorio del consentimiento pendiente', [
     'Para seguir necesito tu respuesta: ¿te parece bien que use tu nombre, la foto y el sector? Responde «sí» o «no», o toca «Reportar sin mis datos».',
     'Antes de continuar, dime si estás de acuerdo: responde «sí» o «no». Si prefieres, toca «Reportar sin mis datos».',

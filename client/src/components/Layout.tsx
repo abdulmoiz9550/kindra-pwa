@@ -139,9 +139,9 @@ function RoleSwitcher() {
   };
   return (
     <label className="inline-flex items-center gap-1 text-xs">
-      <span className="sr-only">Cambiar de rol (demostración)</span>
+      <span className="sr-only">Cambiar de rol</span>
       <ShieldCheck size={16} className="text-white/70 hidden sm:block" aria-hidden />
-      <select className="header-select" value="" disabled={busy} onChange={(e) => onChange(e.target.value)} aria-label="Cambiar de rol (demostración)">
+      <select className="header-select" value="" disabled={busy} onChange={(e) => onChange(e.target.value)} aria-label="Cambiar de rol">
         <option value="">{user ? `${ROLE_LABELS[user.activeRole]}` : 'Entrar como…'}</option>
         {myRoles.length > 1 && (
           <optgroup label="Mis roles">

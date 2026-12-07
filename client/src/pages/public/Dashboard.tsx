@@ -89,6 +89,11 @@ export default function Dashboard() {
       {q.error && <Alert tone="bad">No se pudo cargar el tablero. Inténtalo de nuevo en un momento.</Alert>}
 
       {cfg?.whatsapp === 'down' && <Alert tone="warn" className="mb-3">WhatsApp no responde en este momento: reporta y consulta en la PWA de Kindra.</Alert>}
+      {/* Lanzamiento: tres bloques que nunca se mezclan en una misma cifra. «Proyectado» aparece solo si hay proyecciones. */}
+      <h2 className="text-lg font-bold mb-2">Cifras oficiales</h2>
+      <div className="mb-6"><OfficialFigures /></div>
+      <h2 className="text-lg font-bold mb-1">Datos de Kindra</h2>
+      <p className="text-sm text-muted mb-3">Reportes, lotes, pesos y confirmaciones registrados en Kindra. Aparecen a medida que la gente usa la plataforma.</p>
       <PortalTop />
 
       {d && (
@@ -114,8 +119,6 @@ export default function Dashboard() {
             />
             <SourceNote source={d.origins.total.source} asOf={d.origins.total.asOf} />
           </Card>
-
-          <OfficialFigures />
 
           {/* Mapa de calor */}
           <Card
@@ -412,12 +415,15 @@ function Row({ label, value, unit, max, colorVar }: { label: string; value: numb
 
 /** Cifras del reporte oficial aprobadas para ser públicas. Sin aprobación no aparece nada. */
 function OfficialFigures() {
-  const q = useQuery({ queryKey: ['public', 'official'], queryFn: () => api.get<{ title: string; reportedAt: string; indicators: { key: string; label: string; value: number | null; unit: string | null; breakdown?: { label: string; value: number }[] }[] } | null>('/public/reporte-oficial') });
-  if (!q.data?.indicators.length) return null;
+  const q = useQuery({ queryKey: ['public', 'official'], queryFn: () => api.get<{ title: string; reportedAt: string; source: string; indicators: { key: string; label: string; value: number | null; unit: string | null; breakdown?: { label: string; value: number }[] }[] } | null>('/public/reporte-oficial') });
+  if (q.isLoading) return <Spinner />;
+  if (!q.data?.indicators.length) return <Card><p className="text-sm text-muted">Todavía no hay cifras oficiales publicadas.</p></Card>;
+  // Fuente y fecha junto a cada número, p. ej. «Fuente: VSOPS, reporte del 22 de noviembre de 2026».
+  const sourceLine = `Fuente: ${q.data.source}, reporte del ${new Date(q.data.reportedAt).toLocaleDateString('es-VE', { timeZone: 'America/Caracas', day: 'numeric', month: 'long', year: 'numeric' })}`;
   return (
-    <Card title={q.data.title} subtitle={`Reporte oficial, ${new Date(q.data.reportedAt).toLocaleString('es-VE', { timeZone: 'America/Caracas' })}. No son datos en vivo.`}>
+    <Card title={q.data.title} subtitle="Cifras reales del reporte oficial. No son datos en vivo.">
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        {q.data.indicators.map((i) => <div key={i.key}><p className="text-xs text-muted">{i.label}</p>{i.value !== null && <p className="text-lg font-bold">{i.value.toLocaleString('es-VE')} {i.unit}</p>}{i.breakdown?.map((b) => <p key={b.label} className="text-xs">{b.label}: {b.value}</p>)}</div>)}
+        {q.data.indicators.map((i) => <div key={i.key}><p className="text-xs text-muted">{i.label}</p>{i.value !== null && <p className="text-lg font-bold">{i.value.toLocaleString('es-VE')} {i.unit}</p>}{i.breakdown?.map((b) => <p key={b.label} className="text-xs">{b.label}: {b.value}</p>)}<p className="text-[11px] text-muted mt-0.5">{sourceLine}</p></div>)}
       </div>
     </Card>
   );

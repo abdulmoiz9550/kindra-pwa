@@ -43,7 +43,7 @@ function nov22Snapshot(): ReportSnapshot {
   return {
     id: NOV22_SNAPSHOT_ID,
     title: 'Plan de Despeje Digno y Seguro / Totalidad de Vestigios',
-    source: 'Reporte operativo oficial (VESTIGIOS.pdf)',
+    source: 'VSOPS',
     reportedAt: '2026-11-22T18:00:00-04:00',
     importedAt: nowIso(),
     importedBy: null,

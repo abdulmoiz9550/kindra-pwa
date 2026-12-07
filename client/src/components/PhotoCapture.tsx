@@ -13,7 +13,7 @@ export interface CapturedPhoto extends UploadedPhoto {
  * Captura de foto con ubicación (3.6). Comprime antes de subir (18.1).
  * Si `deferUpload` está activo, no sube: devuelve el data URL para la cola offline.
  */
-export function PhotoCapture({ kind, label = 'Tomar foto', photos, onChange, max = 3, deferUpload = false, withLocation = true, hint }: { kind: string; label?: string; photos: CapturedPhoto[]; onChange: (p: CapturedPhoto[]) => void; max?: number; deferUpload?: boolean; withLocation?: boolean; hint?: string }) {
+export function PhotoCapture({ kind, label = 'Tomar foto', photos, onChange, max = 3, deferUpload = false, withLocation = true, hint, cameraOnly = false, facing = 'environment' }: { kind: string; label?: string; photos: CapturedPhoto[]; onChange: (p: CapturedPhoto[]) => void; max?: number; deferUpload?: boolean; withLocation?: boolean; hint?: string; cameraOnly?: boolean; facing?: 'user' | 'environment' }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -65,11 +65,13 @@ export function PhotoCapture({ kind, label = 'Tomar foto', photos, onChange, max
             <Button variant="secondary" disabled={busy} onClick={() => inputRef.current?.click()}>
               <Camera size={18} /> {busy ? 'Procesando…' : label}
             </Button>
-            <input ref={inputRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => onFile(e.target.files?.[0])} aria-label={label} />
-            <label className="btn-ghost btn-sm cursor-pointer">
-              <ImagePlus size={16} /> Elegir de la galería
-              <input type="file" accept="image/*" className="hidden" onChange={(e) => onFile(e.target.files?.[0])} />
-            </label>
+            <input ref={inputRef} type="file" accept="image/*" capture={facing} className="hidden" onChange={(e) => onFile(e.target.files?.[0])} aria-label={label} />
+            {!cameraOnly && (
+              <label className="btn-ghost btn-sm cursor-pointer">
+                <ImagePlus size={16} /> Elegir de la galería
+                <input type="file" accept="image/*" className="hidden" onChange={(e) => onFile(e.target.files?.[0])} />
+              </label>
+            )}
           </div>
         )}
       </div>

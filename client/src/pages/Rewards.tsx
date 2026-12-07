@@ -35,6 +35,7 @@ const HOW: [string, string, string][] = [
 export default function Rewards() {
   const token = useAuth((s) => s.token);
   const { data: cfg } = usePublicConfig();
+  const catalog = useQuery({ queryKey: ['public', 'premios'], queryFn: () => api.get<{ id: string; title: string; category: string; ally: string | null; costRaices: number; availability: string; terms: string }[]>('/public/premios') });
   const q = useQuery({ queryKey: ['me', 'profile', token], queryFn: () => api.get<{ points: { points: number; level: LevelInfo; ledger: LedgerEntry[] } }>('/me/profile'), enabled: !!token });
   if (!token) return <Navigate to="/ingresar?next=/recompensas" replace />;
   if (q.isLoading || !q.data) return <Spinner />;
@@ -73,8 +74,18 @@ export default function Rewards() {
           </tbody></table>
         </Card>
       )}
-      <Card className="mb-3" title="Canjear Raíces">
-        <p className="text-sm">{cfg?.raices?.catalogApproved ? 'El catálogo de premios se publica en Noticias.' : 'Próximamente'}</p>
+      <Card className="mb-3" title="Canjear Raíces" subtitle="Próximamente. Las Raíces no son dinero; para canjear habrá que verificar tu identidad.">
+        {!catalog.data?.length ? <p className="text-sm">Próximamente</p> : (
+          <ul className="divide-y divide-line text-sm">
+            {catalog.data.map((r) => (
+              <li key={r.id} className="py-2">
+                <span className="flex justify-between gap-2"><strong>{r.title}</strong><Badge tone="neutral">Próximamente</Badge></span>
+                <span className="block text-xs text-muted">{r.category}{r.ally ? ` · ${r.ally}` : ''} · {r.costRaices} Raíces{r.availability ? ` · ${r.availability}` : ''}</span>
+                {r.terms && <span className="block text-xs mt-0.5">{r.terms}</span>}
+              </li>
+            ))}
+          </ul>
+        )}
       </Card>
     </div>
   );

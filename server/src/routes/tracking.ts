@@ -87,9 +87,11 @@ trackingRouter.post(
     if (!ref) throw notFound('El viaje no existe.');
     assertEscort(req.auth!.actor, ref);
     const body = z.object({ reason: z.enum(['traffic', 'fuel', 'breakdown', 'checkpoint', 'other']), note: z.string().max(300).nullable().optional(), photoId: z.string().nullable().optional(), location: geo }).parse(req.body);
-    const stop = { id: newId('st'), tripKey: ref.key, reason: body.reason, note: body.note ?? null, photoId: body.photoId ?? null, location: body.location ?? null, at: req.deviceTime || nowIso(), userId: req.auth!.user.id };
+    // Lanzamiento: la posición del vehículo solo se guarda a la salida y a la llegada (nivel 2 apagado).
+    const level2 = isFeatureOn('vehicle_tracking_level2');
+    const stop = { id: newId('st'), tripKey: ref.key, reason: body.reason, note: body.note ?? null, photoId: body.photoId ?? null, location: level2 ? body.location ?? null : null, at: req.deviceTime || nowIso(), userId: req.auth!.user.id };
     appendEvent({ type: 'stop_declared', objectType: 'trip', objectId: ref.key, actor: req.auth!.actor, data: { stop }, deviceTime: req.deviceTime, offlineQueuedAt: req.offlineQueuedAt });
-    if (body.location) ingestPoints(ref.key, [{ ...body.location, at: stop.at, label: 'Parada declarada' }], 'checkpoint', { delayed: !!req.offlineQueuedAt });
+    if (level2 && body.location) ingestPoints(ref.key, [{ ...body.location, at: stop.at, label: 'Parada declarada' }], 'checkpoint', { delayed: !!req.offlineQueuedAt });
     analyzeTrip(ref.key, true);
     res.status(201).json(stop);
   }),

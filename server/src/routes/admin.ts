@@ -31,7 +31,7 @@ import { listAllBackups, createBackup, verifyBackupFile, lastRestoreTest } from 
 import { upsertChallenge } from '../services/challenges';
 import { listSnapshots } from '../services/reportSnapshots';
 import { adminGroups, upsertGroup, upsertBusiness, businessBody } from '../services/profiles';
-import { nowIso } from '../core/ids';
+import { newId, nowIso } from '../core/ids';
 import { adminOverview, assignReport, citizenQueue, dataQuality, listNews, logReview, reviewStatus, traceability, upsertNews } from '../services/ops';
 import { photoStoreName } from '../services/photoStore';
 
@@ -540,7 +540,10 @@ adminRouter.put(
   '/help',
   wrap((req, res) => {
     const body = z.object({ about: z.string().max(6000), privacy: z.string().max(12000), contact: z.string().max(600) }).parse(req.body);
-    res.json(updateConfig({ help: { ...body, updatedAt: nowIso() } }).help);
+    // Lanzamiento: cada versión anterior del aviso de privacidad queda en el historial interno.
+    const prev = getConfig().help;
+    const history = [...(prev?.privacyHistory ?? []), ...(prev?.privacy && prev.privacy !== body.privacy ? [{ text: prev.privacy, replacedAt: nowIso() }] : [])];
+    res.json(updateConfig({ help: { ...prev, ...body, updatedAt: nowIso(), privacyHistory: history } }).help);
   }),
 );
 adminRouter.put(
@@ -647,3 +650,21 @@ adminRouter.get('/export/:collection.csv', (req, res) => {
   res.setHeader('Content-Disposition', `attachment; filename="kindra-${req.params.collection}.csv"`);
   res.type('text/csv; charset=utf-8').send('﻿' + csv);
 });
+
+// ---------------------------------------------------------------- lanzamiento: catálogo de premios (estructura, «Próximamente»)
+adminRouter.get('/rewards', (_req, res) => res.json(db().list('rewards')));
+adminRouter.put(
+  '/rewards',
+  wrap((req, res) => {
+    const body = z.object({ id: z.string().optional(), title: z.string().min(2).max(120), category: z.string().min(2).max(60), businessId: z.string().nullable(), costRaices: z.number().int().min(1).max(1_000_000), availability: z.string().max(200), terms: z.string().max(2000), active: z.boolean() }).parse(req.body);
+    if (body.businessId && !db().get('businesses', body.businessId)) throw badRequest('El comercio aliado no existe.');
+    res.json(db().put('rewards', { ...body, id: body.id || newId('rw'), updatedAt: nowIso() }));
+  }),
+);
+adminRouter.delete('/rewards/:id', (req, res) => {
+  db().remove('rewards', String(req.params.id));
+  res.json({ ok: true });
+});
+
+// ---------------------------------------------------------------- lanzamiento: monitoreo de errores
+adminRouter.get('/errors', (_req, res) => res.json(db().list('errorLogs').sort((a, b) => (a.at < b.at ? 1 : -1)).slice(0, 200)));

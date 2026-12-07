@@ -7,6 +7,7 @@ import { api, errorMessage } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { toast } from '../lib/toast';
 import { Alert, Badge, Button, Card, PageTitle, ProgressBar, Spinner } from '../components/ui';
+import { usePublicConfig } from '../lib/config';
 
 export type LessonItem = Lesson & { completed: boolean; correct: boolean | null; completedAt: string | null };
 export interface CourseItem { id: string; title: string; description: string; validationStatus: 'pending' | 'validated'; quiz: { question: string; options: string[] }[]; lessonIds: string[]; lessonCount: number; completedLessons: number; state: 'available' | 'in_progress' | 'completed' }
@@ -37,6 +38,7 @@ export default function Learn() {
   const token = useAuth((s) => s.token);
   const { lessons, courses } = useTraining();
   const [saved, setSaved] = useState(() => offlineTraining()?.savedAt ?? null);
+  const { data: cfg } = usePublicConfig();
   if (lessons.isLoading || courses.isLoading) return <Spinner />;
   if (!courses.data || !lessons.data) return <Alert tone="bad">{errorMessage(courses.error || lessons.error)}</Alert>;
   const byId = new Map(lessons.data.map((l) => [l.id, l]));
@@ -77,6 +79,10 @@ export default function Learn() {
             {c.quiz.length > 0 && <CourseQuiz c={c} />}
           </Card>
         ))}
+        <div id="bienestar" />
+        <Card title="Bienestar" subtitle="Gratis para todas las personas. No hace falta cuenta ni Raíces.">
+          {cfg?.wellbeingContacts?.trim() ? <p className="text-sm whitespace-pre-line">{cfg.wellbeingContacts}</p> : <p className="text-sm text-muted">Muy pronto publicaremos aquí contactos de apoyo.</p>}
+        </Card>
       </div>
     </div>
   );

@@ -81,6 +81,10 @@ export const sendImage = (to: string, link: string, caption?: string) => send({ 
 export const sendTemplate = (to: string, name: string, firstName: string, lang = 'es') =>
   send({ to, type: 'template', template: { name, language: { code: lang }, components: [{ type: 'body', parameters: [{ type: 'text', text: firstName || 'vecino' }] }] } });
 
+/** Lanzamiento: código para confirmar el teléfono (plantilla de autenticación de Meta, con botón «copiar código»). */
+export const sendAuthCode = (to: string, code: string) =>
+  send({ to, type: 'template', template: { name: process.env.WHATSAPP_OTP_TEMPLATE || 'codigo_verificacion', language: { code: 'es' }, components: [{ type: 'body', parameters: [{ type: 'text', text: code }] }, { type: 'button', sub_type: 'url', index: '0', parameters: [{ type: 'text', text: code }] }] } });
+
 /** Descarga una imagen recibida (id de medio de Meta) como data URL para guardarla con la misma función de la PWA. */
 export async function downloadMedia(mediaId: string, kind: 'image' | 'audio' = 'image'): Promise<string | null> {
   if (!whatsappConfigured()) return null;

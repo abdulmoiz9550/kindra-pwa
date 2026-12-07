@@ -1,3 +1,4 @@
+import { requireHuman } from './middleware/human';
 import express from 'express';
 import cors from 'cors';
 import fs from 'node:fs';
@@ -39,6 +40,7 @@ export function createApp() {
   app.use('/api/whatsapp', whatsappRouter);
   app.use(express.json({ limit: '6mb', reviver: (_k: string, v: unknown) => (isUploadPath(v) ? unsignUpload(v) : v) }));
   app.use(authenticate);
+  app.use(requireHuman);
   app.use(idempotency);
 
   app.get('/api/health', (_req, res) => res.json({ ok: true, at: new Date().toISOString() }));

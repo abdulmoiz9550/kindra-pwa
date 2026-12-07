@@ -104,6 +104,17 @@ export interface User {
   passwordHash?: string;
   verificationStatus: VerificationStatus;
   selfiePhotoId?: string | null;
+  /** Lanzamiento: foto del documento de identidad. Se borra al aprobar o rechazar la verificación. */
+  idPhotoId?: string | null;
+  /** Gesto pedido al tomar la selfie en vivo (prueba de vida que revisa la administración). */
+  livenessChallenge?: string | null;
+  /** Teléfono confirmado con código. Sin esto no se suman Raíces. */
+  phoneVerified?: boolean;
+  /** Menor de edad: sin verificación de identidad y sin roles operativos; requiere permiso de su representante. */
+  minor?: boolean;
+  guardian?: { name: string; consentAt: string } | null;
+  /** Perfil público (tarjeta Kindra): apagado salvo que la persona lo encienda. */
+  publicProfile?: boolean;
   preregCode?: string | null;
   active: boolean;
   createdAt: string;
@@ -825,6 +836,8 @@ export interface AppConfig {
   levels: LevelConfig[];
   raices: RaicesConfig;
   complaintChannelUrl: string;
+  /** Lanzamiento: contactos de apoyo de Bienestar (uno por línea). Vacío hasta que Kindra los envíe. */
+  wellbeingContacts?: string;
   /** Addendum v4.2, sección 11: minutos sin actividad tras los que se cierra la sesión. */
   sessionIdleMinutes?: number;
   /** Addendum v4.2, sección 12: días que se conserva la ubicación de vehículos (nivel 2). Sin valor = pendiente de aprobación. */
@@ -852,7 +865,7 @@ export interface AppConfig {
   /** Cifras del reporte oficial que se muestran en público. Sin valor = ninguna. */
   publicReport?: { keys: string[]; approvalReference: string };
   /** Contenido de Ayuda. Vacío = pendiente de publicación. */
-  help?: { about: string; privacy: string; contact: string; updatedAt: string | null };
+  help?: { about: string; privacy: string; contact: string; updatedAt: string | null; privacyVersion?: string; privacyHistory?: { text: string; replacedAt: string }[] };
   /** Plazos de conservación aprobados por nivel de clasificación. Sin valor = pendiente. */
   retention?: Partial<Record<InfoClassification, { period: string; legalBasis: string; approvalReference: string; updatedAt: string } | null>>;
   /** Aprobación formal del esquema de puntos y niveles (v4.0, sección 29). */
@@ -1350,4 +1363,28 @@ export interface EcoChallenge {
   published: boolean;
   participants: { userId: string; joinedAt: string }[];
   updatedAt: string;
+}
+
+/** Lanzamiento: premio del catálogo de Raíces. Sin valor en dinero; se publica como «Próximamente». */
+export interface RewardItem {
+  id: string;
+  title: string;
+  category: string;
+  /** Comercio aliado (Participación → Comercios). */
+  businessId: string | null;
+  costRaices: number;
+  availability: string;
+  terms: string;
+  active: boolean;
+  updatedAt: string;
+}
+
+/** Lanzamiento: monitoreo de errores del servidor y de la PWA (sin datos personales). */
+export interface ErrorLog {
+  id: string;
+  at: string;
+  source: 'server' | 'client';
+  message: string;
+  path: string | null;
+  stack: string | null;
 }

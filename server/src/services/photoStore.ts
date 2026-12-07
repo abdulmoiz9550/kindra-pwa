@@ -76,6 +76,18 @@ export async function persistUpload(url: string): Promise<void> {
   }
 }
 
+/** Lanzamiento: borra un archivo del disco y de Supabase (fotos de verificación de identidad tras la decisión). */
+export async function deleteUpload(url: string): Promise<void> {
+  const name = path.basename(url);
+  await fs.promises.rm(path.join(env.uploadDir, name), { force: true });
+  if (env.supabaseUrl && env.supabaseServiceKey) {
+    await fetch(`${env.supabaseUrl}/storage/v1/object/${BUCKET}/${encodeURIComponent(name)}`, { method: 'DELETE', headers: auth(), signal: AbortSignal.timeout(15_000) }).catch(() => undefined);
+    return;
+  }
+  const p = db().persistence;
+  if (p instanceof PostgresPersistence) await p.deleteFile(name).catch(() => undefined);
+}
+
 /** Trae la foto al disco si el despliegue la borró. */
 export async function ensureLocalUpload(url: string): Promise<boolean> {
   const name = path.basename(url);

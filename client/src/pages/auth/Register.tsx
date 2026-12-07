@@ -15,7 +15,9 @@ export default function Register() {
   const { data: cfg } = usePublicConfig();
   const referralsOn = useFeature('referrals');
   const [params] = useSearchParams();
-  const [form, setForm] = useState({ alias: '', password: '', phone: '', email: '', name: '', sectorId: '', referralCode: (params.get('ref') || '').toUpperCase() });
+  const [form, setForm] = useState({ alias: '', password: '', phone: '', email: '', name: '', sectorId: '', referralCode: (params.get('ref') || '').toUpperCase(), guardianName: '' });
+  const [minor, setMinor] = useState(false);
+  const [guardianConsent, setGuardianConsent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setForm({ ...form, [k]: e.target.value });
@@ -25,10 +27,10 @@ export default function Register() {
     setBusy(true);
     setError(null);
     try {
-      const s = await api.post<{ token: string; user: PublicUser }>('/auth/register', { alias: form.alias, password: form.password, phone: form.phone || undefined, email: form.email || null, name: form.name || undefined, sectorId: form.sectorId || null, referralCode: referralsOn && form.referralCode.trim() ? form.referralCode.trim() : null });
+      const s = await api.post<{ token: string; user: PublicUser }>('/auth/register', { alias: form.alias, password: form.password, phone: form.phone || undefined, email: form.email || null, name: form.name || undefined, sectorId: form.sectorId || null, referralCode: referralsOn && form.referralCode.trim() ? form.referralCode.trim() : null, minor, guardianName: minor ? form.guardianName : null, guardianConsent: minor && guardianConsent });
       setSession(s);
       qc.clear();
-      navigate('/mis-reportes');
+      navigate('/perfil');
     } catch (err) {
       setError(errorMessage(err));
     } finally {
@@ -41,21 +43,34 @@ export default function Register() {
       <PageTitle title="Crear una cuenta" subtitle="La cuenta es opcional. Con ella sumas Raíces por hechos verificados, puedes disputar un retiro y ves tu historial desde cualquier teléfono." />
       <Card>
         <form onSubmit={submit}>
-          <Field label="Alias público" required hint="Es lo único que se muestra de ti, junto con tu nivel.">
+          <Field label="Alias" required hint="Hacia afuera apareces con tu alias, y solo si tú quieres.">
             <Input value={form.alias} onChange={set('alias')} minLength={3} required autoComplete="username" />
           </Field>
           <Field label="Contraseña" required hint="Mínimo 6 caracteres.">
             <Input type="password" value={form.password} onChange={set('password')} minLength={6} required autoComplete="new-password" />
           </Field>
-          <Field label="Teléfono" hint="Opcional. Sirve para entrar con él.">
-            <Input type="tel" value={form.phone} onChange={set('phone')} autoComplete="tel" />
+          <Field label="Teléfono" required hint="Lo confirmamos con un código. Una cuenta por teléfono.">
+            <Input type="tel" value={form.phone} onChange={set('phone')} autoComplete="tel" required />
           </Field>
           <Field label="Correo" hint="Opcional. Sirve para entrar con él.">
             <Input type="email" value={form.email} onChange={set('email')} autoComplete="email" />
           </Field>
-          <Field label="Nombre" hint="Opcional. Solo para llamarte así en los avisos.">
-            <Input value={form.name} onChange={set('name')} autoComplete="name" />
+          <Field label="Nombre" required hint="Tu nombre solo lo vemos nosotros.">
+            <Input value={form.name} onChange={set('name')} autoComplete="name" required />
           </Field>
+          <label className="flex items-center gap-2 text-sm mb-3">
+            <input type="checkbox" className="h-5 w-5 accent-[var(--primary)]" checked={minor} onChange={(e) => setMinor(e.target.checked)} /> Soy menor de edad
+          </label>
+          {minor && (
+            <>
+              <Field label="Nombre de tu mamá, tu papá o tu representante" required>
+                <Input value={form.guardianName} onChange={set('guardianName')} required />
+              </Field>
+              <label className="flex items-start gap-2 text-sm mb-3">
+                <input type="checkbox" className="h-5 w-5 mt-0.5 accent-[var(--primary)]" checked={guardianConsent} onChange={(e) => setGuardianConsent(e.target.checked)} required /> Mi representante me dio permiso y me acompaña para usar Kindra.
+              </label>
+            </>
+          )}
           <Field label="Sector donde vives" hint="Opcional. Ayuda a mostrarte cómo va tu sector.">
             <Select value={form.sectorId} onChange={set('sectorId')}>
               <option value="">Prefiero no indicarlo</option>
@@ -87,7 +102,7 @@ export default function Register() {
           </Link>
         </p>
       </Card>
-      <p className="mt-3 text-xs text-muted">Ningún dato personal es público. En las páginas públicas solo aparecen tu alias y tu nivel.</p>
+      <p className="mt-3 text-xs text-muted">Ningún dato personal es público. Tu perfil público está apagado hasta que tú lo enciendas.</p>
     </div>
   );
 }

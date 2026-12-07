@@ -81,7 +81,7 @@ test('Raíces: invitar no suma; cada persona gana solo por lo que otra persona l
   const store = db();
   const inviter = ensureUserCodes(store.list('users').find((u) => u.alias === 'contralora')!);
   const before = computePoints(inviter.id).points;
-  const { user: invited } = registerCitizen({ alias: 'invitada-test', password: 'secreto1', referralCode: inviter.referralCode! });
+  const { user: invited } = registerCitizen({ alias: 'invitada-test', password: 'secreto1', name: 'Invitada', phone: '04140009002', referralCode: inviter.referralCode! });
   assert.equal(store.get('users', invited.id)!.referredBy, inviter.id);
   assert.equal(computePoints(inviter.id).points, before, 'el registro no debe dar puntos');
 
@@ -89,11 +89,14 @@ test('Raíces: invitar no suma; cada persona gana solo por lo que otra persona l
   validateOrigin(r1.origin.id, coordActor());
   // Addendum v4.2, 3.1: los referidos no están en la tabla de Raíces.
   assert.equal(computePoints(inviter.id).points, before);
+  // Lanzamiento: sin teléfono confirmado con código no se suman Raíces.
+  assert.equal(computePoints(invited.id).points, 0);
+  store.update('users', invited.id, { phoneVerified: true });
   assert.equal(computePoints(invited.id).points, getConfig().raices.values.reportValidated);
 });
 
 test('Referidos: un código inexistente se rechaza con un mensaje claro', () => {
-  assert.throws(() => registerCitizen({ alias: 'otro-test', password: 'secreto1', referralCode: 'INV-ZZZZZZ' }), (err: { message?: string }) => /invitación/.test(err.message || ''));
+  assert.throws(() => registerCitizen({ alias: 'otro-test', password: 'secreto1', name: 'Otro', phone: '04140009003', referralCode: 'INV-ZZZZZZ' }), (err: { message?: string }) => /invitación/.test(err.message || ''));
 });
 
 test('Semilla: Carlos tiene Raíces por reportes validados por la coordinación', () => {
@@ -116,6 +119,9 @@ test('Logros en dos capas: personales y comunitarios del sector de residencia', 
 
 test('Tarjeta Kindra: el QR público no expone teléfono ni nombre real', () => {
   const carlos = ensureUserCodes(db().list('users').find((u) => u.alias === 'ciudadano')!);
+  // Lanzamiento: el perfil público está apagado salvo que la persona lo encienda.
+  assert.throws(() => publicCard(carlos.cardCode!));
+  db().update('users', carlos.id, { publicProfile: true });
   const view = publicCard(carlos.cardCode!) as Record<string, unknown>;
   assert.equal(view.alias, 'ciudadano');
   assert.ok(!('phone' in view) && !('name' in view));
@@ -174,8 +180,8 @@ test('Funciones ocultas no se pueden encender; el pre-registro está oculto en e
 test('Aviso comunitario: los vecinos del sector reciben un aviso al asignarse un punto para retiro (uno por día)', () => {
   const store = db();
   const sector = store.get('sectors', 'sc_oeste')!;
-  const { user: resident } = registerCitizen({ alias: 'vecino-sector-c', password: 'secreto1', sectorId: sector.id });
-  const reporter = registerCitizen({ alias: 'reporta-sector-c', password: 'secreto1' }).user;
+  const { user: resident } = registerCitizen({ alias: 'vecino-sector-c', password: 'secreto1', name: 'Vecino', phone: '04140009004', sectorId: sector.id });
+  const reporter = registerCitizen({ alias: 'reporta-sector-c', password: 'secreto1', name: 'Reporta', phone: '04140009005' }).user;
   const count = () => store.filter('notifications', (n) => n.recipientKey === `user:${resident.id}` && n.kind === 'sector_assigned').length;
   // Puede haber un aviso del día ya enviado por la semilla: se borra para probar desde cero.
   for (const n of store.filter('notifications', (x) => x.recipientKey === `sector:${sector.id}`)) store.remove('notifications', n.id);
@@ -192,7 +198,7 @@ test('Aviso comunitario: los vecinos del sector reciben un aviso al asignarse un
 test('Espacios: los registros nuevos quedan vinculados al espacio de su sector', () => {
   const store = db();
   assert.ok(store.get('spaces', DEFAULT_SPACE_ID));
-  const reporter = registerCitizen({ alias: 'reporta-espacio', password: 'secreto1' }).user;
+  const reporter = registerCitizen({ alias: 'reporta-espacio', password: 'secreto1', name: 'Reporta E', phone: '04140009006' }).user;
   const r = createCitizenReport({ photoIds: [photo().id], location: { lat: 10.624, lng: -66.993 }, size: 'small', source: 'pwa' }, actor(reporter.id, 'citizen', null));
   assert.equal(r.origin.spaceId, DEFAULT_SPACE_ID);
 });

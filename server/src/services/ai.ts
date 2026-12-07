@@ -71,7 +71,8 @@ export async function suggestFromPhoto(actor: Actor, photoId: string, call: Visi
   const store = db();
   const citizen = store.find('origins', (o) => o.photoIds.includes(photoId) && o.type === 'citizen');
   const institutional = store.find('origins', (o) => o.photoIds.includes(photoId) && o.type === 'institutional');
-  if (citizen || ['selfie', 'voice'].includes(photo.kind) || (photo.kind === 'origin' && !institutional)) throw conflict('Las fotos de ciudadanos no se analizan con IA durante el piloto. Clasifica a mano.', 'ai_citizen_photo');
+  // Lanzamiento: la IA solo ve fotos de carga tomadas en los centros (recepción), nunca fotos de reportes ni datos personales.
+  if (citizen || institutional || photo.kind !== 'reception') throw conflict('Las fotos de ciudadanos no se analizan con IA durante el piloto. Clasifica a mano.', 'ai_citizen_photo');
   const file = path.join(env.uploadDir, path.basename(photo.url));
   const mediaType = MEDIA[path.extname(file).toLowerCase()];
   if (!mediaType) throw new HttpError(400, 'Este tipo de archivo no se puede analizar.', 'ai_media');

@@ -10,7 +10,7 @@ import { newCardCode, newReferralCode } from '../services/referrals';
  * Crea los cuatro sitios confirmados, las dos zonas provisionales, los operadores genéricos y la primera cuenta
  * de administración (ADMIN_ALIAS y ADMIN_PASSWORD). No crea orígenes, viajes, lotes ni usuarios de prueba.
  */
-export function startClean(alias: string, password: string): boolean {
+export function startClean(alias: string, password: string, email?: string): boolean {
   const store = db();
   if (store.count('users') || store.count('origins') || store.allEvents().length) return false;
   if (password.length < 12) throw new Error('ADMIN_PASSWORD debe tener al menos 12 caracteres.');
@@ -29,7 +29,7 @@ export function startClean(alias: string, password: string): boolean {
   cen('ce_sur', 'Playa Escondida', 'PESC', 'CDT', 'sc_este', 'en_cnorte');
   cen('ce_playa_grande', 'Playa Grande', 'PGC6', 'CDT', 'sc_oeste', 'en_cnorte');
   cen('ce_final', 'Santa Eduvigis (Parque Tecnológico Ambiental)', 'SEDUV', 'CDF', 'sc_oeste', 'en_cfinal');
-  const admin: User = { id: newId('us'), alias, roles: ['admin', 'citizen'], entityId: null, centerId: null, sectorId: null, verificationStatus: 'verified', passwordHash: hashPassword(password), active: true, createdAt: nowIso(), cardCode: newCardCode(), referralCode: newReferralCode() } as User;
+  const admin: User = { id: newId('us'), alias, roles: ['admin', 'citizen'], entityId: null, centerId: null, sectorId: null, verificationStatus: 'verified', phoneVerified: true, email: email?.trim().toLowerCase() || null, passwordHash: hashPassword(password), active: true, createdAt: nowIso(), cardCode: newCardCode(), referralCode: newReferralCode() } as User;
   store.put('users', admin);
   return true;
 }

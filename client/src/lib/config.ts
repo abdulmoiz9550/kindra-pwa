@@ -11,6 +11,7 @@ export interface PublicConfig {
   demoRoles: { role: Role; alias: string }[];
   publicBaseUrl: string;
   complaintChannelUrl: string;
+  wellbeingContacts?: string;
   levels: LevelConfig[];
   points: PointsConfig;
   sessionIdleMinutes?: number;

@@ -1,7 +1,9 @@
 import type { AppConfig, AuraTextEntry, Sector } from '@kindra/shared';
 import { PARISHES } from '@kindra/shared';
 import { db } from '../core/db';
+import { nowIso } from '../core/ids';
 import { DEFAULT_CONFIG } from '../config/defaults';
+import { PRIVACY_TEXT, PRIVACY_VERSION } from '../config/helpTexts';
 import { DEFAULT_AURA_TEXTS } from '../config/auraTexts';
 import { DEFAULT_LESSONS } from '../config/lessons';
 import { COURSE_LESSONS, DEFAULT_COURSES, LESSON_COURSE } from '../config/courses';
@@ -37,6 +39,12 @@ export function ensureDefaults(): void {
   } else {
     // añade claves nuevas sin tocar las editadas
     for (const t of DEFAULT_AURA_TEXTS) if (!store.get('auraTexts', t.key)) store.put('auraTexts', { ...t, id: t.key } as AuraTextEntry & { id: string });
+  }
+  // Lanzamiento: aviso de privacidad nuevo; el anterior queda solo en el historial interno.
+  const help = getConfig().help;
+  if (help && help.privacyVersion !== PRIVACY_VERSION) {
+    const history = [...(help.privacyHistory ?? []), ...(help.privacy && help.privacy !== PRIVACY_TEXT ? [{ text: help.privacy, replacedAt: nowIso() }] : [])];
+    updateConfig({ help: { ...help, privacy: PRIVACY_TEXT, privacyVersion: PRIVACY_VERSION, privacyHistory: history } });
   }
   // 27-nov: cuarta parroquia Urimare en los textos guardados que solo nombraban tres.
   for (const t of store.list('auraTexts')) {

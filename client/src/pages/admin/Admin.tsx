@@ -22,7 +22,8 @@ import AdminChallenges from './Challenges';
 import AuraInbox from './AuraInbox';
 import Participation, { Modules, Operators } from './Participation';
 import { TwoFactorGate } from './TwoFactorGate';
-import { useFeature } from '../../lib/config';
+import { useFeature, usePublicConfig } from '../../lib/config';
+import RewardsCatalog from './RewardsCatalog';
 
 const NAV = [
   { to: '', label: 'Resumen' },
@@ -37,6 +38,7 @@ const NAV = [
   { to: 'modulos', label: 'Módulos' },
   { to: 'operadores', label: 'Operadores' },
   { to: 'participacion', label: 'Comercios' },
+  { to: 'premios', label: 'Premios' },
   { to: 'sectores', label: 'Sectores' },
   { to: 'centros', label: 'Centros' },
   { to: 'vehiculos', label: 'Vehículos' },
@@ -49,7 +51,7 @@ const NAV = [
   { to: 'preregistro', label: 'Pre-registro', feature: 'preregistration' },
   { to: 'bitacora', label: 'Bitácora de administración' },
   { to: 'gobierno', label: 'Gobierno de datos' },
-  { to: 'demo', label: 'Datos de demostración' },
+  { to: 'demo', label: 'Datos de demostración', feature: 'demo' },
 ];
 
 /**
@@ -58,7 +60,9 @@ const NAV = [
  */
 export default function Admin() {
   const preregOn = useFeature('preregistration');
-  const nav = NAV.filter((n) => !n.feature || (n.feature === 'preregistration' && preregOn));
+  // Lanzamiento: la sección de demostración solo existe en el entorno de pruebas.
+  const demoOn = !!usePublicConfig().data?.demoMode;
+  const nav = NAV.filter((n) => !n.feature || (n.feature === 'preregistration' && preregOn) || (n.feature === 'demo' && demoOn));
   return (
     <TwoFactorGate>
       <div>
@@ -100,7 +104,8 @@ export default function Admin() {
             <Route path="operadores" element={<Operators />} />
             <Route path="participacion" element={<Participation />} />
             <Route path="gobierno" element={<Governance />} />
-            <Route path="demo" element={<Demo />} />
+            {demoOn && <Route path="demo" element={<Demo />} />}
+            <Route path="premios" element={<RewardsCatalog />} />
             <Route path="*" element={<Navigate to="/admin" replace />} />
           </Routes>
         </div>

@@ -76,6 +76,9 @@ export function computePoints(userId: string): PointsSummary {
   const store = db();
   const r = getConfig().raices;
   const v = r.values;
+  // Lanzamiento: solo suman Raíces las cuentas con teléfono confirmado (o identidad verificada). Sin cuenta, nada.
+  const owner = store.get('users', userId);
+  const earns = !!owner && (!!owner.phoneVerified || owner.verificationStatus === 'verified' || !!owner.isDemo);
   const ledger: RaicesEntry[] = [];
   const counters = { closedReports: 0, validatedReports: 0, confirmedRemovals: 0, lessonsCompleted: 0, onSiteVerifications: 0, validatedReferrals: 0, accredited: 0, streakWeeks: 0 };
   const milestones = Object.fromEntries(Object.keys(counters).map((k) => [k, [] as string[]])) as PointsSummary['milestones'];
@@ -89,7 +92,7 @@ export function computePoints(userId: string): PointsSummary {
   /** `validator` es quien valida el hecho; si es la misma persona, no hay Raíces. */
   const add = (e: Ev, validator: string | null, action: keyof RaicesValues, code: string | null, recordKey: string, module = 'debris') => {
     const points = v[action] ?? 0;
-    if (!points || byRecord.has(recordKey)) return;
+    if (!earns || !points || byRecord.has(recordKey)) return;
     if (validator && validator === userId) return;
     const dayKey = `${action}:${caracasDay(e.serverTime)}`;
     const cap = r.dailyCaps[action];

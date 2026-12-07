@@ -1,5 +1,6 @@
 import { getToken } from './auth';
 import { clientKey } from './storage';
+import { humanToken } from './human';
 
 export class ApiError extends Error {
   constructor(
@@ -32,6 +33,10 @@ async function request<T>(method: string, path: string, body?: unknown, opts: Re
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   const token = getToken();
   if (token) headers.Authorization = `Bearer ${token}`;
+  else if (method === 'POST') {
+    const human = await humanToken();
+    if (human) headers['X-Turnstile-Token'] = human;
+  }
   if (opts.offlineQueuedAt) headers['X-Offline-Queued-At'] = opts.offlineQueuedAt;
   if (opts.idempotencyKey) headers['X-Idempotency-Key'] = opts.idempotencyKey;
   let res: Response;

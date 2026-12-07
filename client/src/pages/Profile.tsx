@@ -12,6 +12,7 @@ import { fmtDate, fmtDateTime } from '../lib/format';
 import { Alert, Button, Card, KeyValue, PageTitle, ProgressBar, Spinner } from '../components/ui';
 import { CardLink, Achievements, Referrals } from '../components/Loyalty';
 import { AccountSettings } from '../components/AccountSettings';
+import { AccountLevel } from '../components/AccountLevel';
 
 interface ProfileData {
   user: PublicUser;
@@ -101,6 +102,7 @@ export default function Profile() {
   return (
     <div className="max-w-lg mx-auto">
       <PageTitle title={p.user.alias} subtitle={p.sectorName ? `Sector: ${p.sectorName}` : 'Sin sector de residencia registrado'} />
+      <AccountLevel user={user} />
       <Card className="mb-3" title={`Nivel: ${lvl.name}`} subtitle={`${p.points.points} Raíces por hechos verificados`}>
         {lvl.next ? <ProgressBar value={pct} label={`Hacia ${lvl.next.name} (${lvl.next.threshold} Raíces)`} /> : <p className="text-sm text-muted">Alcanzaste el nivel más alto.</p>}
         {p.points.suspendedUntil && (

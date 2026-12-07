@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { ROLES } from '@kindra/shared';
 import type { Role } from '@kindra/shared';
 import { wrap, requireAuth } from '../middleware/auth';
-import { findLoginUser, login, registerCitizen, loginWithPreregCode, demoSwitch, switchActiveRole, submitSelfie, toPublicUser, completeTwoFactor, sessionAfterEnable } from '../services/auth';
+import { findLoginUser, login, registerCitizen, loginWithPreregCode, demoSwitch, switchActiveRole, submitSelfie, toPublicUser, completeTwoFactor, sessionAfterEnable, livenessChallenge, sendPhoneCode, confirmPhoneCode } from '../services/auth';
 import { twoFactorStatus, beginSetup, enableTwoFactor } from '../services/twoFactor';
 import { logSignIn, requestRecovery } from '../services/governance';
 import { assertNotLocked, recordFailure, clearFailures } from '../services/lockout';
@@ -34,7 +34,7 @@ authRouter.post(
 authRouter.post(
   '/register',
   wrap((req, res) => {
-    const body = z.object({ email: z.string().email().nullable().optional(), alias: z.string().min(3), password: z.string().min(6), phone: z.string().optional(), name: z.string().optional(), sectorId: z.string().nullable().optional(), referralCode: z.string().max(20).nullable().optional() }).parse(req.body);
+    const body = z.object({ email: z.string().email().nullable().optional(), alias: z.string().min(3), password: z.string().min(6), phone: z.string().optional(), name: z.string().optional(), sectorId: z.string().nullable().optional(), referralCode: z.string().max(20).nullable().optional(), minor: z.boolean().optional(), guardianName: z.string().max(80).nullable().optional(), guardianConsent: z.boolean().optional() }).parse(req.body);
     res.json(registerCitizen(body));
   }),
 );
@@ -132,7 +132,34 @@ authRouter.post(
   '/selfie',
   requireAuth,
   wrap((req, res) => {
-    const body = z.object({ photoId: z.string() }).parse(req.body);
-    res.json({ user: submitSelfie(req.auth!.user, body.photoId) });
+    const body = z.object({ photoId: z.string(), idPhotoId: z.string() }).parse(req.body);
+    res.json({ user: submitSelfie(req.auth!.user, body.photoId, body.idPhotoId) });
+  }),
+);
+
+/** Lanzamiento: gesto al azar para la selfie en vivo (prueba de vida). */
+authRouter.post(
+  '/liveness',
+  requireAuth,
+  wrap((req, res) => {
+    res.json({ challenge: livenessChallenge(req.auth!.user) });
+  }),
+);
+
+/** Lanzamiento: confirmar el teléfono con un código. Sin teléfono confirmado no se suman Raíces. */
+authRouter.post(
+  '/phone/send',
+  requireAuth,
+  wrap(async (req, res) => {
+    await sendPhoneCode(req.auth!.user);
+    res.json({ ok: true });
+  }),
+);
+authRouter.post(
+  '/phone/confirm',
+  requireAuth,
+  wrap((req, res) => {
+    const { code } = z.object({ code: z.string().min(4).max(10) }).parse(req.body);
+    res.json({ user: toPublicUser(confirmPhoneCode(req.auth!.user, code), req.auth!.role, req.auth!.mfa) });
   }),
 );

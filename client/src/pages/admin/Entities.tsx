@@ -115,7 +115,7 @@ export default function Entities() {
             </label>
             <fieldset className="mb-4">
               <legend className="label">Política de publicación</legend>
-              <p className="text-xs text-muted mb-2">Para cada tipo de dato: público de inmediato, público con retraso de N días, o interno. En la demostración todo es público.</p>
+              <p className="text-xs text-muted mb-2">Para cada tipo de dato: público de inmediato, público con retraso de N días, o interno.</p>
               <div className="space-y-2">
                 {DATA_TYPES.map((d) => {
                   const r = editing.publicationPolicy[d.key];

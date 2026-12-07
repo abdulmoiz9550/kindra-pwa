@@ -21,12 +21,15 @@ export default function Entry() {
       <section className="hero mb-5">
         <div className="flex items-center gap-3">
           <img src={KINDRA_ICON} alt="Kindra" className="h-14 w-14 rounded-2xl shadow-lg shrink-0" />
-          <div className="min-w-0">
-            <p className="eyebrow text-white/70">Retiro de escombros</p>
-            <h1 className="text-2xl font-bold leading-tight !text-white">{cfg?.branding.entityName || 'Ente Coordinador'}</h1>
-          </div>
+          <h1 className="text-2xl font-bold leading-tight !text-white min-w-0">¿Qué pasó con el escombro de tu hogar? Aquí puedes seguirlo</h1>
         </div>
-        <p className="mt-4 text-[15px] leading-relaxed text-white/90 max-w-prose">{cfg?.branding.tagline || 'Trazabilidad del retiro de escombros: lo que se reporta se sigue hasta convertirse en otra obra pública.'}</p>
+        {/* Lanzamiento: el recorrido completo en una línea; la confirmación de la familia es el paso que da sentido al resto. */}
+        <ol className="mt-4 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[13px] leading-relaxed text-white/90" aria-label="Recorrido del escombro">
+          {['Reporte', 'Retiro', 'Recepción', 'Procesamiento y ensayo', 'Destino'].map((step) => (
+            <li key={step} className="inline-flex items-center gap-1.5">{step}<span aria-hidden>→</span></li>
+          ))}
+          <li className="rounded-full bg-brand-orange px-2.5 py-0.5 font-bold text-white">Confirmación de la familia</li>
+        </ol>
         <div className="mt-4 flex items-center gap-2">
           <EntityBadge size={26} className="!rounded-md" />
           <KindraLine size={16} tone="light" />

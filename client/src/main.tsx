@@ -19,6 +19,11 @@ useA11y.subscribe((s) => applyA11y(s));
 startOfflineSync();
 registerSW({ immediate: true });
 
+// Lanzamiento: monitoreo de errores de la PWA (solo mensaje y ruta).
+const reportError = (message: string, stack?: string) => void fetch('/api/public/client-error', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message, path: location.pathname, stack }) }).catch(() => undefined);
+window.addEventListener('error', (e) => reportError(e.message, (e.error as Error | undefined)?.stack));
+window.addEventListener('unhandledrejection', (e) => reportError(String((e.reason as Error)?.message ?? e.reason), (e.reason as Error)?.stack));
+
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <QueryClientProvider client={queryClient}>

@@ -4,6 +4,7 @@ import { initPlatform } from './bootstrap';
 import { startScheduler, stopScheduler } from './services/escalation';
 import { startTraccarPoller } from './services/traccar';
 import { db } from './core/db';
+import { recordError } from './services/errorLog';
 import { createBackup, dailyRemoteBackup, monthlyRestoreTest } from './services/backup';
 
 async function main() {
@@ -12,6 +13,9 @@ async function main() {
   const server = app.listen(env.port, () => {
     console.log(`[kindra] servidor escuchando en http://localhost:${env.port}  (modo demo: ${env.demoMode ? 'sí' : 'no'})`);
   });
+  // Lanzamiento: monitoreo de errores que no pasan por una petición.
+  process.on('unhandledRejection', (err) => recordError('server', (err as Error)?.message ?? String(err), null, (err as Error)?.stack ?? null));
+  process.on('uncaughtException', (err) => recordError('server', err.message, null, err.stack ?? null));
   startScheduler(env.jobsIntervalSeconds);
   startTraccarPoller();
   // Copias automáticas (v4.0, sección 10). Apagadas salvo que el despliegue indique un disco persistente.
