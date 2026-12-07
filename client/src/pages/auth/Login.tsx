@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
-import type { PublicUser, Role } from '@kindra/shared';
-import { ROLE_HOME, ROLE_LABELS } from '@kindra/shared';
+import type { PublicUser } from '@kindra/shared';
+import { ROLE_HOME } from '@kindra/shared';
 import { api, errorMessage } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
-import { usePublicConfig, useFeature } from '../../lib/config';
+import { useFeature } from '../../lib/config';
 import { Alert, Button, Card, Field, Input, PageTitle, Tabs } from '../../components/ui';
 
 type Mode = 'password' | 'code';
@@ -16,7 +16,6 @@ export default function Login() {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const setSession = useAuth((s) => s.setSession);
-  const { data: cfg } = usePublicConfig();
   // Addendum: el pre-registro por código queda oculto en esta fase (se enciende desde Funciones).
   const preregOn = useFeature('preregistration');
   const [modeState, setMode] = useState<Mode>('password');
@@ -130,19 +129,6 @@ export default function Login() {
           </Link>
         </p>
       </Card>
-
-      {cfg?.demoMode && cfg.demoRoles.length > 0 && (
-        <Card className="mt-4" title="Usuarios de prueba (demostración)" subtitle="Contraseña para todos: demo1234. Un toque entra directo.">
-          <div className="grid grid-cols-2 gap-2">
-            {cfg.demoRoles.map((r) => (
-              <Button key={r.role} variant="secondary" size="sm" disabled={busy} onClick={() => run(() => api.post('/auth/demo-switch', { role: r.role as Role }))}>
-                {ROLE_LABELS[r.role]}
-                <span className="block text-xs text-muted font-normal">{r.alias}</span>
-              </Button>
-            ))}
-          </div>
-        </Card>
-      )}
     </div>
   );
 }
